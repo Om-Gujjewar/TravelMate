@@ -55,12 +55,29 @@ app = FastAPI(
     version=APP_VERSION
 )
 
+# Allow local development origins plus the deployed frontend domain.
+# Set FRONTEND_URL in Render to your exact Netlify URL, for example:
+# FRONTEND_URL=https://your-site-name.netlify.app
+# Multiple production/preview origins can optionally be comma-separated
+# in FRONTEND_URLS.
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+if frontend_url:
+    allowed_origins.append(frontend_url)
+
+frontend_urls = os.getenv("FRONTEND_URLS", "")
+for origin in frontend_urls.split(","):
+    origin = origin.strip().rstrip("/")
+    if origin and origin not in allowed_origins:
+        allowed_origins.append(origin)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
